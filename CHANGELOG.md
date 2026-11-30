@@ -1,5 +1,8 @@
 # Changelog
 
+## v1.0.2
+- Four-site global navigation with active SIP tab, replacing duplicate route cards.
+
 ## v1.0.1 — 2026-11-30
 - SILの公開概要JSON v1.0を参照し、SILの画面構造への本番依存を解消。
 - 旧snapshotとの互換性・取得失敗時の取得元保持を追加。
