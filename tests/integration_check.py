@@ -28,10 +28,10 @@ with sync_playwright() as p:
     def ready_tid():
         expect(page.locator('#load-status')).to_contain_text('MITRE ATT&CK Enterprise data loaded',timeout=60000)
     reset()
-    # All three actual navigation cards.
+    # All three actual sibling tabs.
     for i,path in enumerate(['security-intelligence-library/','threat-investigation-dashboard/','vulnerability-intelligence-dashboard/']):
         reset()
-        nav(page.locator('.route-grid .route').nth(i),path)
+        nav(page.locator('[data-suite-key]').nth(i+1),path)
         if i==1: ready_tid()
         if i==2: expect(page.locator('#load-status')).to_contain_text('Emerging loaded',timeout=60000)
         print('PASS route',path,flush=True)

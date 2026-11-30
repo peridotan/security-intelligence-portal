@@ -1,4 +1,4 @@
-# Security Intelligence Portal v1.0.1
+# Security Intelligence Portal v1.0.2
 
 公開サイト: https://peridotan.github.io/security-intelligence-portal/
 
@@ -66,3 +66,6 @@ GitHubで空のPublicリポジトリを作成し、Settings > Pages > SourceをG
 - 旧snapshotのSIL source URLも読み取り互換性を維持。取得失敗時は実際の取得元と取得日時を保持する。旧HTMLに再取得するフォールバックは行わない。
 - SILの公開検証 Run 46376876848 は成功。移行コミットのCIでは8件の内容とContext IDを旧HTMLと比較し、新JSON取得成功を確認してからデプロイする。
 - v1.0.0の正式タグ・Releaseは変更しない。v1.0.1の変更版はCI検証後に公開するが、別のRelease登録はこの作業の対象外。
+
+## v1.0.2
+- Four-site global navigation replaces the former large route cards; no change to data collection or handoff semantics.

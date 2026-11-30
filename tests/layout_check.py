@@ -15,13 +15,21 @@ with sync_playwright() as p:
     page.evaluate('document.fonts.ready')
     assert page.locator('.article').count() == 6
     assert page.locator('.review-grid .review').count() == 2
-    assert page.locator('.prototype').inner_text() == 'v1.0.1'
+    assert page.locator('.prototype').inner_text() == 'v1.0.2'
+    links=page.locator('.suite-topbar-links [data-suite-key]')
+    assert links.count()==4
+    assert links.evaluate_all('xs=>xs.map(a=>a.dataset.suiteKey)')==['portal','library','investigate','vulnerability']
+    assert page.locator('.suite-topbar-links [aria-current=page]').get_attribute('data-suite-key')=='portal'
     for key, field, selector in [('kev','count','#kev-count'),('emerging','count','#em-count'),('tid','actors','#actor-count'),('tid','techniques','#tech-count')]:
         value = snapshot['sources'][key]['data'][field]
         assert int(page.locator(selector).inner_text().replace(',','')) == value
     for w,h in [(1280,720),(1366,768),(1920,1080),(390,844),(360,780)]:
         page.set_viewport_size({'width':w,'height':h})
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'), f'horizontal overflow at {w}x{h}'
+        for link in links.all():
+            rect=link.bounding_box()
+            assert rect and rect['x']>=0 and rect['x']+rect['width']<=w+1
+            assert link.evaluate('e=>e.scrollWidth<=e.clientWidth+2')
         if w>=1280:
             bottom=page.locator('main').evaluate('e=>Math.ceil(e.getBoundingClientRect().bottom)')
             assert bottom<=h, f'main bottom {bottom}px > {h}px at {w}x{h}'

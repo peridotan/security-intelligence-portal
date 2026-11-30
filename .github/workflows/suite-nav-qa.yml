@@ -1,0 +1,25 @@
+name: Portal navigation PR QA
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths: ['template.html','tests/**','.github/workflows/suite-nav-qa.yml']
+permissions:
+  contents: read
+jobs:
+  navigation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: |
+          pip install -r requirements.txt playwright
+          python -m unittest discover -s tests -p 'test_*.py'
+          python scripts/build.py --output site
+          python -m playwright install --with-deps chromium
+      - run: |
+          python tests/browser_check.py
+          python tests/layout_check.py site
+          python tests/integration_check.py site
