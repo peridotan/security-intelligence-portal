@@ -1,4 +1,4 @@
-# Security Intelligence Portal v0.2.0-rc1 (release candidate)
+# Security Intelligence Portal v0.2.1 (release candidate)
 
 既存3サイトの公開情報をまとめる入口。Suite Integration Contract v1.0を利用し、既存ツールの機能・データ・承認フローを変更しません。
 
@@ -24,7 +24,7 @@ python -m http.server 8000 --directory site
 1. 本番の3サイトの公開URL、SIL HTMLセレクタ、Context IndexのURL・schema、VID/TID JSON schemaと時刻を確認する。
 2. 新規リポジトリ `peridotan/security-intelligence-portal` を作成し、PagesのSourceをGitHub Actionsに設定する。初回は手動実行する。
 3. Workflow成功と公開ページを確認。取得失敗時の保持表示、モバイル・PC、各リンクとCVE/ATT&CK引渡しを実ブラウザーで確認する。
-4. MITライセンス案（LICENSE、Copyright (c) 2026 peridotan）と第三者情報の注意書きを同梱。正式公開前に所有者がライセンス・上流データ条件を確認する。まだ正式公開や本番疎通確認はしていない。
+4. MITライセンス案（LICENSE、Copyright (c) 2026 peridotan）と第三者情報の注意書きを同梱。正式公開前に所有者がライセンス・上流データ条件を確認する。候補版の初回デプロイおよび4データソースの取得はRun 46344141008で成功。正式リリースは最終QAと所有者承認後。
 
 ## 出典
 - https://peridotan.github.io/security-intelligence-library/
@@ -37,3 +37,9 @@ MITRE ATT&CK is a registered trademark of The MITRE Corporation. This portal is 
 
 ## 初回セットアップ（公開承認後）
 GitHubで空のPublicリポジトリを作成し、Settings > Pages > SourceをGitHub Actionsに設定する。ZIPの内容を展開し、隠しディレクトリ `.github` を含む全ファイルを1コミットでpushする。mainへのpushによるworkflowを確認し、必要な場合だけ手動実行する。初回取得エラーの場合は公開を保留し、Actionsログを調べる。
+
+## v0.2.1
+- 標準文字サイズのデスクトップ表示では、主要パネル全体を1280×720 / 1366×768のビューポート内に収めることを目標とする。ブラウザーのツールバー、OS拡大率、拡大文字、モバイル表示などによって縦スクロールを許容する。
+- 重要テーマ6件、月次・四半期、VID/TID件数と入力欄、生成/取得日時を維持。記事概要は標準デスクトップで省略表示（全文は原記事またはマウスオーバー）。文字拡大時は記事見出し・概要の省略を解除する。
+- KEVとEmergingの取得・生成時刻と取得状態が一致する場合だけ統合表示する。
+- push / 手動実行では、生成済み本番snapshotでChromiumのレイアウト・操作テストも実施し、合格時のみPagesへデプロイする。定期実行は従来の単体テストとデータ検証を維持する。
