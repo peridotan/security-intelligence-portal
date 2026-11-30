@@ -1,4 +1,8 @@
-# Security Intelligence Portal v1.0.0-rc1 (release candidate)
+# Security Intelligence Portal v1.0.0
+
+公開サイト: https://peridotan.github.io/security-intelligence-portal/
+
+ライセンス: MIT License (Copyright (c) 2026 peridotan)。上流データ・商標には各提供元の条件が適用されます。
 
 既存3サイトの公開情報をまとめる入口。Suite Integration Contract v1.0を利用し、既存ツールの機能・データ・承認フローを変更しません。
 
@@ -20,11 +24,10 @@ python -m http.server 8000 --directory site
 ```
 `template.html` は初期画面確認用（SILは2026-11-30リポジトリ抜粋、VID/TIDは未取得）。本番データを取得できない環境ではこのファイルを開く。`--fixture` はテスト専用で、本番CIでは使用しない。
 
-## 公開前の確認
-1. 本番の3サイトの公開URL、SIL HTMLセレクタ、Context IndexのURL・schema、VID/TID JSON schemaと時刻を確認する。
-2. 新規リポジトリ `peridotan/security-intelligence-portal` を作成し、PagesのSourceをGitHub Actionsに設定する。初回は手動実行する。
-3. Workflow成功と公開ページを確認。取得失敗時の保持表示、モバイル・PC、各リンクとCVE/ATT&CK引渡しを実ブラウザーで確認する。
-4. MITライセンス案（LICENSE、Copyright (c) 2026 peridotan）と第三者情報の注意書きを同梱。正式公開前に所有者がライセンス・上流データ条件を確認する。候補版の初回デプロイおよび4データソースの取得はRun 46344141008で成功。正式リリースは最終QAと所有者承認後。
+## リリース検証
+- v1.0.0-rc1の最終CI (Run 46352291677) は単体テスト9/9、4ソース取得、5ビューポート検査、実際の兄弟サイト連携・SILリンク10件、Pagesデプロイに成功。
+- 2026-11-30、所有者がMITライセンスでのv1.0.0正式公開を明示承認。
+- v1.0.0のバージョン更新後も全CIを実施し、成功したコミットを対象にGitHub Releaseを作成する。結果はActionsとReleaseの記録を参照。
 
 ## 出典
 - https://peridotan.github.io/security-intelligence-library/
@@ -35,7 +38,7 @@ python -m http.server 8000 --directory site
 
 MITRE ATT&CK is a registered trademark of The MITRE Corporation. This portal is not endorsed by MITRE. 上流データには各提供元の条件が適用されます。
 
-## 初回セットアップ（公開承認後）
+## 初回セットアップ（再構築時）
 GitHubで空のPublicリポジトリを作成し、Settings > Pages > SourceをGitHub Actionsに設定する。ZIPの内容を展開し、隠しディレクトリ `.github` を含む全ファイルを1コミットでpushする。mainへのpushによるworkflowを確認し、必要な場合だけ手動実行する。初回取得エラーの場合は公開を保留し、Actionsログを調べる。
 
 ## v0.2.1
@@ -44,12 +47,12 @@ GitHubで空のPublicリポジトリを作成し、Settings > Pages > SourceをG
 - KEVとEmergingの取得・生成時刻と取得状態が一致する場合だけ統合表示する。
 - push / 手動実行では、生成済み本番snapshotでChromiumのレイアウト・操作テストも実施し、合格時のみPagesへデプロイする。定期実行は従来の単体テストとデータ検証を維持する。
 
-## v1.0.0-rc1
-- v0.2.1の画面構成を維持し、正式リリース候補の表示に統一。
+## v1.0.0
+- v0.2.1の画面構成を維持し、正式版の表示に統一。
 - GitHub公式ActionsをNode.js 24対応の公開済みバージョンに更新。
 - push / 手動実行のCIで、生成HTMLから公開済みSIL・VID・TIDへのリンク、CVE絞り込み、ATT&CK調査対象選択・調査開始、複数Techniqueの引き渡しを実ブラウザーで確認する。外部サービス障害も失敗として扱い、デプロイを停止する。
 - 連携先の実装や既存3リポジトリは変更しない。定期実行は従来の単体テストとデータ検証を維持する。
-- 正式版への変更・タグ・Releaseは、候補版の検証結果および所有者の明示的な最終承認後に行う。
+- 正式リリース専用のCIジョブは承認済みのv1.0.0更新コミットに限り、検証・デプロイ成功後に作成する。定期更新時は起動しない。
 
 ## 運用
 - 更新処理は毎日11:00 JSTに起動予定。GitHubのscheduleは遅延することがある。公開ページの「スナップショット再読込」は既に公開済みのJSONの取得であり、Actionsの起動や上流の即時再収集ではない。

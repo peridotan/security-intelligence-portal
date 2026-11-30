@@ -15,7 +15,7 @@ with sync_playwright() as p:
     page.evaluate('document.fonts.ready')
     assert page.locator('.article').count() == 6
     assert page.locator('.review-grid .review').count() == 2
-    assert page.locator('.prototype').inner_text() == 'v1.0.0-rc1'
+    assert page.locator('.prototype').inner_text() == 'v1.0.0'
     for key, field, selector in [('kev','count','#kev-count'),('emerging','count','#em-count'),('tid','actors','#actor-count'),('tid','techniques','#tech-count')]:
         value = snapshot['sources'][key]['data'][field]
         assert int(page.locator(selector).inner_text().replace(',','')) == value

@@ -48,3 +48,63 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5.0.1
+
+  release-v1:
+    # One-time release gate for the explicitly approved v1.0.0 commit.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.head_commit.message == 'Release Security Intelligence Portal v1.0.0'
+    needs: [build, deploy]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Verify deployed version
+        run: |
+          for attempt in {1..10}; do
+            if curl --fail --silent --show-error --max-time 30 "https://peridotan.github.io/security-intelligence-portal/?release_check=${GITHUB_SHA}" -o /tmp/sip-release.html && grep -Fq '<span class="prototype">v1.0.0</span>' /tmp/sip-release.html; then
+              echo "Published v1.0.0 HTML verified"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "Published version not confirmed; release withheld" >&2
+          exit 1
+      - name: Create verified v1.0.0 tag and GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          repo="$GITHUB_REPOSITORY"
+          tag=v1.0.0
+          remote=$(git ls-remote "https://github.com/${repo}.git" "refs/tags/${tag}")
+          if [[ -n "$remote" ]]; then
+            actual=$(printf '%s\n' "$remote" | cut -f1)
+            if [[ "$actual" != "$GITHUB_SHA" ]]; then
+              echo "Existing tag points to a different commit; release withheld" >&2
+              exit 1
+            fi
+          fi
+          if gh release view "$tag" --repo "$repo" --json tagName,isDraft,isPrerelease >/tmp/sip-release.json 2>/dev/null; then
+            test -n "$remote"
+            python -c 'import json; r=json.load(open("/tmp/sip-release.json")); assert r["tagName"]=="v1.0.0" and not r["isDraft"] and not r["isPrerelease"]'
+            echo "Existing official release verified"
+            exit 0
+          fi
+          gh release create "$tag" --repo "$repo" --target "$GITHUB_SHA" --title "Security Intelligence Portal v1.0.0" --notes-file - <<'NOTES'
+          ## Security Intelligence Portal v1.0.0
+
+          Initial stable release under the MIT License (Copyright (c) 2026 peridotan).
+
+          - Unified entry point for Security Intelligence Library, Threat Investigation Dashboard and Vulnerability Intelligence Dashboard.
+          - Six current intelligence themes, monthly and quarterly reviews, vulnerability and ATT&CK summaries.
+          - Daily public-data refresh with validated previous-value retention on upstream errors.
+          - Responsive desktop overview, mobile layout, dark mode and text enlargement.
+          - Browser-tested CVE and ATT&CK handoff, public links and layout.
+          - No additional paid API or API key required.
+
+          Public site: https://peridotan.github.io/security-intelligence-portal/
+
+          Upstream data and trademarks remain subject to their respective terms. See THIRD_PARTY_NOTICES.md.
+          NOTES
+          actual=$(git ls-remote "https://github.com/${repo}.git" "refs/tags/${tag}" | cut -f1)
+          test "$actual" = "$GITHUB_SHA"
+          gh release view "$tag" --repo "$repo" --json tagName,isDraft,isPrerelease,url

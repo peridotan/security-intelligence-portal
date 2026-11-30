@@ -1,4 +1,4 @@
-# v0.2.0 QA（公開前）
+# Security Intelligence Portal QA記録（履歴）
 
 実施日: 2026-11-30
 
@@ -39,3 +39,14 @@
 - Node.js 24対応Actionsへ更新。公式action.ymlおよび公開リリースを確認済み。
 - 生成した公開データでのブラウザーQA、公開済み兄弟サイトへのリンクおよび実際のCVE/ATT&CK連携操作をCIゲートに追加。
 - CI成功、候補版公開ページ表示、所有者のライセンス・公開承認が必要。現時点では候補版CIの結果未確認。正式タグ未作成。
+
+## v1.0.0-rc1 最終結果（確認済み）
+- Run 46352291677 / commit 20db5a32ea1bae1fa66b4cabc13593a709b7c0d9: build・deploy成功。
+- 単体テスト9/9、SIL/KEV/Emerging/TIDすべてfetched、ブラウザーQA PASS、1280×720・1366×768・1920×1080・390×844・360×780 PASS。
+- 実際の3サイト遷移、SIL記事・レビュー・アーカイブ10リンク、VID実在CVE検索・絞り込み、TID Actor/Technique/Software調査、複数Technique引き渡し PASS。JavaScript例外なし。旧Node.js非推奨警告なし。
+- 根拠: https://github.com/peridotan/security-intelligence-portal/actions/runs/46352291677
+
+## v1.0.0 正式公開
+- 2026-11-30、所有者からMITライセンスでの正式公開、バージョン更新、最終CI、タグ・GitHub Releaseの作成を明示承認。
+- 画面表示・テストの期待版番号・文書をv1.0.0へ更新。既存3サイト、データ仕様、機能は変更しない。
+- 正式版の最終CI結果とReleaseの成立はActions・GitHub Releaseの実績で確認する。上流条件の法的適合性を保証するものではない。
