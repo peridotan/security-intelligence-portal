@@ -1,4 +1,4 @@
-# Security Intelligence Portal v0.2.1 (release candidate)
+# Security Intelligence Portal v1.0.0-rc1 (release candidate)
 
 既存3サイトの公開情報をまとめる入口。Suite Integration Contract v1.0を利用し、既存ツールの機能・データ・承認フローを変更しません。
 
@@ -43,3 +43,16 @@ GitHubで空のPublicリポジトリを作成し、Settings > Pages > SourceをG
 - 重要テーマ6件、月次・四半期、VID/TID件数と入力欄、生成/取得日時を維持。記事概要は標準デスクトップで省略表示（全文は原記事またはマウスオーバー）。文字拡大時は記事見出し・概要の省略を解除する。
 - KEVとEmergingの取得・生成時刻と取得状態が一致する場合だけ統合表示する。
 - push / 手動実行では、生成済み本番snapshotでChromiumのレイアウト・操作テストも実施し、合格時のみPagesへデプロイする。定期実行は従来の単体テストとデータ検証を維持する。
+
+## v1.0.0-rc1
+- v0.2.1の画面構成を維持し、正式リリース候補の表示に統一。
+- GitHub公式ActionsをNode.js 24対応の公開済みバージョンに更新。
+- push / 手動実行のCIで、生成HTMLから公開済みSIL・VID・TIDへのリンク、CVE絞り込み、ATT&CK調査対象選択・調査開始、複数Techniqueの引き渡しを実ブラウザーで確認する。外部サービス障害も失敗として扱い、デプロイを停止する。
+- 連携先の実装や既存3リポジトリは変更しない。定期実行は従来の単体テストとデータ検証を維持する。
+- 正式版への変更・タグ・Releaseは、候補版の検証結果および所有者の明示的な最終承認後に行う。
+
+## 運用
+- 更新処理は毎日11:00 JSTに起動予定。GitHubのscheduleは遅延することがある。公開ページの「スナップショット再読込」は既に公開済みのJSONの取得であり、Actionsの起動や上流の即時再収集ではない。
+- 更新失敗時はActionsのログとポータルの更新試行/取得/生成日時を確認。上流の取得失敗時は検証済みの前回値を保持し、初回または前回値の検証不能時は公開を停止する。
+- 復旧後はActionsから手動実行。公開済みの上流データを変更しない。
+- Publicリポジトリの非活動による定期実行停止に注意する。公式資料: https://docs.github.com/en/actions/how-tos/manage-workflow-runs/disable-and-enable-workflows
