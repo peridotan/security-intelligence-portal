@@ -1,0 +1,33 @@
+import sys, unittest, tempfile, json
+from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
+import build as b
+T='2026-11-30T00:00:00+00:00'
+def fixture_html():
+    def c(path,title):return f'<article class="sil-card"><a class="sil-card-title" href="{path}">{title}</a><div class="sil-card-meta">Test meta</div><p>Test summary</p></article>'
+    return ''.join(c(f'ai-security/test-{i}/',f'Test article {i}') for i in range(6))+c('monthly/2026-10/','October')+c('quarterly/2026-q3/','Q3')
+def loaders():
+    return {'sil':lambda:b.sil_data(fixture_html(),{'schema_version':'1.1','articles':{'ai-security/test-0/':{'actors':[],'techniques':['T1078','T1190'],'cves':['CVE-2026-12345']}}}), 'kev':lambda:b.vid_data({'metadata':{'generatedAt':T},'vulnerabilities':[{'cveID':'CVE-2026-12345','dateAdded':'2026-11-29'}]},True),'emerging':lambda:b.vid_data({'metadata':{'generatedAt':T},'vulnerabilities':[{}]*2},False),'tid':lambda:b.tid_data({'meta':{'generated_at':T,'collection_version':'test'},'actors':[{}],'techniques':[{},{}]})}
+def fail():raise ValueError('test failure')
+class Tests(unittest.TestCase):
+    def test_success(self):
+        s=b.validate(b.collect(None,loaders(),T));self.assertEqual(s['sources']['kev']['data']['count'],1);self.assertEqual(len(s['sources']['sil']['data']['articles']),6)
+    def test_retention(self):
+        s=b.collect(None,loaders(),T);l=loaders();l['kev']=fail;new=b.validate(b.collect(s,l,'2026-12-01T00:00:00+00:00'));self.assertEqual(new['sources']['kev']['status'],'retained');self.assertEqual(new['sources']['kev']['checked_at'],T);self.assertEqual(new['sources']['kev']['data'],s['sources']['kev']['data']);self.assertEqual(new['sources']['tid']['status'],'fetched')
+    def test_initial_failure(self):
+        l=loaders();l['tid']=fail
+        with self.assertRaises(RuntimeError):b.collect(None,l,T)
+    def test_placeholder(self):
+        with self.assertRaises(ValueError):b.vid_data({'metadata':{'placeholder':True},'vulnerabilities':[]},True)
+        with self.assertRaises(ValueError):b.tid_data({'meta':{'placeholder':True},'actors':[],'techniques':[]})
+    def test_sil_schema_change(self):
+        with self.assertRaises(ValueError):b.sil_data('<html></html>',{'schema_version':'1.1','articles':{}})
+        with self.assertRaises(ValueError):b.sil_data(fixture_html(),{'schema_version':'2.0','articles':{}})
+    def test_unsafe_url(self):
+        for u in ['javascript:alert(1)','https://bad.example/','../other/']:
+            with self.assertRaises(ValueError):b.safe_link(u)
+    def test_render(self):
+        s=b.collect(None,loaders(),T);s['sources']['sil']['data']['articles'][0]['title']='</script><script>bad()</script>'
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d);b.render(s,p);self.assertEqual(json.loads((p/'data/snapshot.json').read_text()),s);self.assertNotIn('</script><script>bad()', (p/'index.html').read_text())
+if __name__=='__main__':unittest.main()
