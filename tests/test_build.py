@@ -23,6 +23,17 @@ class Tests(unittest.TestCase):
     def test_sil_schema_change(self):
         with self.assertRaises(ValueError):b.sil_data('<html></html>',{'schema_version':'1.1','articles':{}})
         with self.assertRaises(ValueError):b.sil_data(fixture_html(),{'schema_version':'2.0','articles':{}})
+    def test_category_navigation_cards_are_excluded(self):
+        nav='<div class="sil-cards sil-category-cards"><article class="sil-card"><a class="sil-card-title" href="ai-security/">AI Security</a><p>Category navigation</p></article></div>'
+        result=b.sil_data(nav+fixture_html(),{'schema_version':'1.1','articles':{}})
+        self.assertEqual(len(result['articles']),6)
+        self.assertEqual(result['articles'][0]['title'],'Test article 0')
+        self.assertEqual(result['monthly']['title'],'October')
+        self.assertEqual(result['quarterly']['title'],'Q3')
+    def test_missing_metadata_on_intelligence_card_is_rejected(self):
+        html=fixture_html().replace('<div class="sil-card-meta">Test meta</div>','',1)
+        with self.assertRaises(ValueError):
+            b.sil_data(html,{'schema_version':'1.1','articles':{}})
     def test_unsafe_url(self):
         for u in ['javascript:alert(1)','https://bad.example/','../other/']:
             with self.assertRaises(ValueError):b.safe_link(u)

@@ -36,7 +36,9 @@ def card(x):
     if not a or not m: raise ValueError('Card structure changed')
     return {'title':a.get_text(' ',strip=True),'url':safe_link(a['href']),'meta':m.get_text(' ',strip=True),'summary':p.get_text(' ',strip=True) if p else ''}
 def sil_data(html,context):
-    soup=BeautifulSoup(html,'html.parser'); cards=[card(x) for x in soup.select('article.sil-card') if x.select_one('.sil-card-title')]
+    soup=BeautifulSoup(html,'html.parser')
+    # Category navigation cards are not intelligence articles and have no card metadata.
+    cards=[card(x) for x in soup.select('article.sil-card') if x.select_one('.sil-card-title') and not x.find_parent(class_='sil-category-cards')]
     categories=('ai-security/','cybersecurity/','identity-security/','regulation/','risk-management/')
     articles=[x for x in cards if x['url'][len(SIL):].startswith(categories)][:6]
     monthly=[x for x in cards if re.fullmatch(r'monthly/\d{4}-\d{2}/(?:index\.html)?',x['url'][len(SIL):])]
