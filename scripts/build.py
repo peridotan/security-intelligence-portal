@@ -12,7 +12,8 @@ SIL=BASE+'security-intelligence-library/'
 VID=BASE+'vulnerability-intelligence-dashboard/'
 TID=BASE+'threat-investigation-dashboard/'
 PORTAL=BASE+'security-intelligence-portal/'
-URLS={'sil':SIL,'kev':VID+'data/exploited.json','emerging':VID+'data/emerging.json','tid':TID+'data/dashboard.json'}
+SIL_SUMMARY=SIL+'assets/portal-summary.json'
+URLS={'sil':SIL_SUMMARY,'kev':VID+'data/exploited.json','emerging':VID+'data/emerging.json','tid':TID+'data/dashboard.json'}
 CVE=re.compile(r'CVE-\d{4}-\d{4,}$')
 def now(): return datetime.now(timezone.utc).isoformat(timespec='seconds')
 def get(url):
@@ -49,6 +50,39 @@ def sil_data(html,context):
         key=x['url'][len(SIL):].removesuffix('index.html'); c=context['articles'].get(key,{})
         x['context']={k:[v for v in c.get(k,[]) if isinstance(v,str) and re.fullmatch(p,v)] for k,p in [('actors',r'G\d{4}'),('techniques',r'T\d{4}(?:\.\d{3})?'),('cves',r'CVE-\d{4}-\d{4,}')]}
     return {'articles':articles,'monthly':monthly[0],'quarterly':quarterly[0]}
+def sil_summary_data(summary,context):
+    """Consume stable public records; never parse the SIL homepage at runtime."""
+    if not isinstance(summary,dict) or set(summary)!={'schema_version','articles','monthly','quarterly'} or summary['schema_version']!='1.0':
+        raise ValueError('Invalid SIL summary schema')
+    if not isinstance(summary['articles'],list) or len(summary['articles'])!=6:
+        raise ValueError('Expected six SIL themes')
+    if not isinstance(context,dict) or context.get('schema_version')!='1.1' or not isinstance(context.get('articles'),dict):
+        raise ValueError('Context index schema changed')
+    seen=set()
+    def convert(row,pattern):
+        fields={'path','title','meta','summary'}
+        if not isinstance(row,dict) or set(row)!=fields or any(not isinstance(row[k],str) for k in fields):
+            raise ValueError('Invalid SIL summary record')
+        path=row['path']
+        if not re.fullmatch(pattern,path) or path in seen or not row['title'].strip() or not row['meta'].strip():
+            raise ValueError('Invalid or duplicate SIL summary path')
+        seen.add(path)
+        return {'url':safe_link(path),**{k:row[k] for k in ('title','meta','summary')}}
+    articles=[convert(row,r'(?:ai-security|cybersecurity|identity-security|regulation|risk-management)/[a-z0-9][a-z0-9_-]*/') for row in summary['articles']]
+    monthly=convert(summary['monthly'],r'monthly/\d{4}-(?:0[1-9]|1[0-2])/')
+    quarterly=convert(summary['quarterly'],r'quarterly/\d{4}-q[1-4]/')
+    for row in articles:
+        c=context['articles'].get(row['url'][len(SIL):],{})
+        if not isinstance(c,dict):
+            raise ValueError('Invalid article context')
+        row['context']={}
+        for k,p in [('actors',r'G\d{4}'),('techniques',r'T\d{4}(?:\.\d{3})?'),('cves',r'CVE-\d{4}-\d{4,}')]:
+            values=c.get(k,[])
+            if not isinstance(values,list) or any(not isinstance(v,str) or not re.fullmatch(p,v) for v in values):
+                raise ValueError('Invalid article context identifiers')
+            row['context'][k]=values
+    return {'articles':articles,'monthly':monthly,'quarterly':quarterly}
+
 def vid_data(d,kev):
     m=d.get('metadata',{}); rows=d.get('vulnerabilities')
     if m.get('placeholder') or not isinstance(rows,list) or not rows: raise ValueError('Missing or placeholder VID data')
@@ -67,13 +101,14 @@ def collect(previous, loaders, attempted_at=None):
         except Exception as exc:
             old=(previous or {}).get('sources',{}).get(key,{})
             if old.get('data') is None: raise RuntimeError(f'{key}: no verified fallback ({type(exc).__name__})') from exc
-            result['sources'][key]={'status':'retained','checked_at':old['checked_at'],'source':URLS[key],'data':old['data'],'error':type(exc).__name__}
+            result['sources'][key]={'status':'retained','checked_at':old['checked_at'],'source':old['source'],'data':old['data'],'error':type(exc).__name__}
     return result
 def validate(s):
     if s.get('schema_version')!='1.0' or set(s.get('sources',{}))!=set(URLS): raise ValueError('Invalid snapshot schema')
     date(s['attempted_at'])
     for k,v in s['sources'].items():
-        if v['source']!=URLS[k] or v['status'] not in ('fetched','retained'): raise ValueError('Invalid source')
+        allowed_sources={URLS[k],SIL} if k=='sil' else {URLS[k]}
+        if v['source'] not in allowed_sources or v['status'] not in ('fetched','retained'): raise ValueError('Invalid source')
         date(v['checked_at']); d=v['data']
         if k=='sil':
             if len(d['articles'])!=6: raise ValueError('Invalid article count')
@@ -101,7 +136,7 @@ def main():
             except HTTPError as e:
                 if e.code!=404: raise
             # Other errors must abort: never overwrite an existing unknown snapshot.
-        loaders={'sil':lambda:sil_data(get(SIL),jget(SIL+'assets/context-index.json')),'kev':lambda:vid_data(jget(URLS['kev']),True),'emerging':lambda:vid_data(jget(URLS['emerging']),False),'tid':lambda:tid_data(jget(URLS['tid']))}
+        loaders={'sil':lambda:sil_summary_data(jget(SIL_SUMMARY),jget(SIL+'assets/context-index.json')),'kev':lambda:vid_data(jget(URLS['kev']),True),'emerging':lambda:vid_data(jget(URLS['emerging']),False),'tid':lambda:tid_data(jget(URLS['tid']))}
         snapshot=collect(previous,loaders)
     render(snapshot,a.output)
     print({k:v['status'] for k,v in snapshot['sources'].items()})

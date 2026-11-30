@@ -1,4 +1,4 @@
-# Security Intelligence Portal v1.0.0
+# Security Intelligence Portal v1.0.1
 
 公開サイト: https://peridotan.github.io/security-intelligence-portal/
 
@@ -7,7 +7,7 @@
 既存3サイトの公開情報をまとめる入口。Suite Integration Contract v1.0を利用し、既存ツールの機能・データ・承認フローを変更しません。
 
 ## データ更新
-毎日11:00 JST（予定）にGitHub Actionsで公開Pagesのみを取得し、軽量なsnapshot JSONとHTMLを生成して公開する構成。APIキー不要。SILの公開ホームの重要テーマ6件、最新月次/四半期、公開Context Index v1.1、VIDのKEV/非KEV候補別件数、TIDのATT&CK収録数・生成日時を取得します。件数は母集団を合算せず、脅威やリスクの順位とは扱いません。
+毎日11:00 JST（予定）にGitHub Actionsで公開Pagesのみを取得し、軽量なsnapshot JSONとHTMLを生成して公開する構成。APIキー不要。SILの公開概要JSON v1.0の重要テーマ6件、最新月次/四半期、公開Context Index v1.1、VIDのKEV/非KEV候補別件数、TIDのATT&CK収録数・生成日時を取得します。件数は母集団を合算せず、脅威やリスクの順位とは扱いません。
 
 - 公開済みポータルのsnapshotを先に取得し検証。HTTP 404のみ初回と扱う。その他の取得/検証エラーでは公開中止。
 - 上流の取得/解析に失敗した場合、前回検証済みデータとその取得日時を保持し、失敗を表示。初回で保持データがない場合は公開しない。
@@ -59,3 +59,10 @@ GitHubで空のPublicリポジトリを作成し、Settings > Pages > SourceをG
 - 更新失敗時はActionsのログとポータルの更新試行/取得/生成日時を確認。上流の取得失敗時は検証済みの前回値を保持し、初回または前回値の検証不能時は公開を停止する。
 - 復旧後はActionsから手動実行。公開済みの上流データを変更しない。
 - Publicリポジトリの非活動による定期実行停止に注意する。公式資料: https://docs.github.com/en/actions/how-tos/manage-workflow-runs/disable-and-enable-workflows
+
+## v1.0.1 — SIL公開概要JSONへの移行
+- 取得元: https://peridotan.github.io/security-intelligence-library/assets/portal-summary.json
+- HTML解析は本番更新処理から外し、移行時比較テスト専用に残す。通常更新は公開概要JSONとContext Indexを使用する。
+- 旧snapshotのSIL source URLも読み取り互換性を維持。取得失敗時は実際の取得元と取得日時を保持する。旧HTMLに再取得するフォールバックは行わない。
+- SILの公開検証 Run 46376876848 は成功。移行コミットのCIでは8件の内容とContext IDを旧HTMLと比較し、新JSON取得成功を確認してからデプロイする。
+- v1.0.0の正式タグ・Releaseは変更しない。v1.0.1の変更版はCI検証後に公開するが、別のRelease登録はこの作業の対象外。
