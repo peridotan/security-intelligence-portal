@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.3
+- Suite UI v1.0の共通配色・コンパクトヘッダー・3段階文字サイズ・ローカルテーマ設定を導入。
+- 既存データ処理・調査導線を維持し、表示設定の保存とレスポンシブQAを拡充。
+
 ## v1.0.2
 - Four-site global navigation with active SIP tab, replacing duplicate route cards.
 

@@ -56,3 +56,7 @@
 - SIPは公開概要JSONへ取得先を変更。旧snapshotのsource・取得日時を保持して移行互換性を確保。新規の異常系と旧方式との一致テストを追加。
 - 移行コミット専用の本番比較ゲートで、旧HTMLと新JSONの8レコード・Context ID一致、新JSONから生成したsnapshotの一致を検証する。通常の更新はHTMLを取得しない。
 - CI結果・公開後の実績はActionsで確認。SILトップページの変更はSIP移行成功後に別途実施。
+
+## v1.0.3 — UI rollout PR
+- Owner-reviewed Suite UI prototypeを基準に共通トークンとヘッダーを導入。SIL正規CSSの同梱元コミット 008bb7b08ef19e9ee97b6e33088dbf14fd3f0d66。
+- 既存の単体・本番データ・一画面表示・実連携QAに加え、ライト/ダーク×3文字サイズ×6画面幅と同一オリジンでの設定保存/再読込を検証する。実際の結果はPR CIで確認する。
