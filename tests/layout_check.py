@@ -43,10 +43,10 @@ with sync_playwright() as p:
         if page.locator('body').evaluate("e=>e.classList.contains('dark')") != (theme=='dark'):
             page.locator('#theme').click()
         for size,scale in [('standard',1),('large',1.15),('xlarge',1.3)]:
-            page.locator(f'[data-font-size={size}]').click()
+            page.locator(f'button[data-font-size={size}]').click()
             assert page.locator('html').get_attribute('data-font-size')==size
             assert float(page.locator('html').evaluate("e=>getComputedStyle(e).getPropertyValue('--suite-font-scale')"))==scale
-            assert page.locator('[data-font-size][aria-pressed=true]').count()==1
+            assert page.locator('button[data-font-size][aria-pressed=true]').count()==1
             for w,h in [(1280,720),(1366,768),(1920,1080),(390,844),(360,780),(320,640)]:
                 page.set_viewport_size({'width':w,'height':h})
                 assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1'),(theme,size,w,h)
@@ -56,7 +56,7 @@ with sync_playwright() as p:
                         assert rect and rect['x']>=-1 and rect['x']+rect['width']<=w+1,(theme,size,w,selector,rect)
                 print('PASS UI',theme,size,w,h,flush=True)
     page.set_viewport_size({'width':1366,'height':768})
-    page.locator('[data-font-size=standard]').click()
+    page.locator('button[data-font-size=standard]').click()
     page.locator('#theme').click()
     # Format validation and URL handoff are tested without opening external sites.
     page.locator('#cve').fill('INVALID')
@@ -80,7 +80,7 @@ with sync_playwright() as p:
     threading.Thread(target=server.serve_forever,daemon=True).start()
     persisted=browser.new_page(viewport={'width':1366,'height':768})
     persisted.goto(f'http://127.0.0.1:{server.server_port}/')
-    persisted.locator('[data-font-size=xlarge]').click()
+    persisted.locator('button[data-font-size=xlarge]').click()
     persisted.locator('#theme').click()
     assert persisted.evaluate("localStorage.getItem('peridotan-security-suite-font-size-v1')")=='xlarge'
     assert persisted.evaluate("localStorage.getItem('peridotan-security-suite-theme-v1')")=='dark'

@@ -60,3 +60,5 @@
 ## v1.0.3 — UI rollout PR
 - Owner-reviewed Suite UI prototypeを基準に共通トークンとヘッダーを導入。SIL正規CSSの同梱元コミット 008bb7b08ef19e9ee97b6e33088dbf14fd3f0d66。
 - 既存の単体・本番データ・一画面表示・実連携QAに加え、ライト/ダーク×3文字サイズ×6画面幅と同一オリジンでの設定保存/再読込を検証する。実際の結果はPR CIで確認する。
+
+- Initial PR run 46562113885: smoke test and five standard viewports passed; expanded layout QA stopped due to selector collision between html[data-font-size] and the actual buttons. Restrict both UI handlers and QA selectors to buttons, then rerun all gates.
