@@ -36,3 +36,6 @@
 
 ## v0.1.0
 - 3サイトへのナビゲーション、Current Intelligence、VID/TID概要の試作。
+
+## v1.0.4
+- Add direct Environment Profile settings entry, align Emerging / Loaded sample label and Integration Contract v1.1 link, update live context regression to distinguish Portal from article. No snapshot or environment storage changes.

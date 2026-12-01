@@ -15,7 +15,8 @@ with sync_playwright() as p:
     page.evaluate('document.fonts.ready')
     assert page.locator('.article').count() == 6
     assert page.locator('.review-grid .review').count() == 2
-    assert page.locator('.prototype').inner_text() == 'v1.0.3'
+    assert page.locator('.prototype').inner_text() == 'v1.0.4'
+    assert page.locator('#environment-settings-link').get_attribute('href')=='https://peridotan.github.io/threat-investigation-dashboard/#my-environment'
     links=page.locator('.suite-topbar-links [data-suite-key]')
     assert links.count()==4
     assert links.evaluate_all('xs=>xs.map(a=>a.dataset.suiteKey)')==['portal','library','investigate','vulnerability']
@@ -50,7 +51,7 @@ with sync_playwright() as p:
             for w,h in [(1280,720),(1366,768),(1920,1080),(390,844),(360,780),(320,640)]:
                 page.set_viewport_size({'width':w,'height':h})
                 assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1'),(theme,size,w,h)
-                for selector in ['.suite-topbar-links a','.suite-topbar-tools button','#refresh','#cve-form button','#tid-form button']:
+                for selector in ['.suite-topbar-links a','.suite-topbar-tools button','#environment-settings-link','#refresh','#cve-form button','#tid-form button']:
                     for e in page.locator(selector).all():
                         rect=e.bounding_box()
                         assert rect and rect['x']>=-1 and rect['x']+rect['width']<=w+1,(theme,size,w,selector,rect)

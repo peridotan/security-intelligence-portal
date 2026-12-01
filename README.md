@@ -74,3 +74,6 @@ GitHubで空のPublicリポジトリを作成し、Settings > Pages > SourceをG
 - 共通UIデザインに準拠するコンパクトなヘッダー、GitHub導線、3段階文字サイズ、ライト/ダーク設定を導入。単体HTMLとして閲覧できるよう、SILの正規CSSをテンプレートに同梱する。
 - 文字サイズは既存のSuite共通保存キーを使用。テーマは新しい共通キーを使用するが、未移行サイトへの反映は後続工程。保存するのは表示設定のみ。
 - スナップショット、情報鮮度、障害時保持、調査リンク、データ取得・評価は変更しない。正式Releaseタグは変更しない。
+
+### Environment Profile
+The portal links directly to the TID environment editor (`#my-environment`). SIP does not read, store or transmit environment values. Migration availability is controlled by TID; the link does not activate migration.
