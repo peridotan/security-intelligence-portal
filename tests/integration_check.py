@@ -35,6 +35,14 @@ with sync_playwright() as p:
         if i==1: ready_tid()
         if i==2: expect(page.locator('#load-status')).to_contain_text('Emerging loaded',timeout=60000)
         print('PASS route',path,flush=True)
+    reset()
+    nav(page.locator('#environment-settings-link'),'threat-investigation-dashboard/')
+    ready_tid()
+    assert urlparse(page.url).fragment=='my-environment'
+    assert not urlparse(page.url).query
+    expect(page.locator('#shared-env-state')).to_be_visible()
+    expect(page.locator('#environment-product-add')).to_be_visible()
+    print('PASS direct Environment Profile editor entry',flush=True)
     # Check actual published article/review/archive URLs (not third-party legal URLs or raw JSON).
     reset()
     urls=page.locator('.article-title,.review .title,.review .ctx').evaluate_all('xs=>[...new Set(xs.map(x=>x.href))]')
@@ -54,7 +62,7 @@ with sync_playwright() as p:
     nav(page.locator('#cve-form button'),'vulnerability-intelligence-dashboard/')
     expect(page.locator('#external-launch-context')).to_contain_text(cve,timeout=60000)
     expect(page.locator('#external-launch-context')).to_contain_text('1/1 CVEs found',timeout=60000)
-    expect(page.locator('#scope-context')).to_contain_text('ARTICLE CVE CONTEXT')
+    expect(page.locator('#scope-context')).to_contain_text('PORTAL CVE CONTEXT')
     assert parse_qs(urlparse(page.url).query).get('cve')==[cve]
     print('PASS VID CVE search and context filter',cve,flush=True)
     # The known entity identifiers are documented in Suite Integration Contract v1.0.
