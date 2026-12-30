@@ -1,6 +1,7 @@
 """Build a public-only portal snapshot. No secrets or private data are requested."""
 import argparse, json, re, sys
 from pathlib import Path
+from shutil import copyfile
 from datetime import datetime, timezone
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError
@@ -124,6 +125,8 @@ def render(snapshot,out):
     payload=json.dumps(snapshot,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')
     template=(ROOT/'template.html').read_text(); html=template.replace('/* SNAPSHOT */null',payload)
     if html==template: raise ValueError('Missing snapshot insertion point')
+    (out/'sis-design').mkdir(exist_ok=True)
+    copyfile(ROOT/'sis-design/suite-ui-overlay-v1.0.0-rc2.css',out/'sis-design/suite-ui-overlay-v1.0.0-rc2.css')
     (out/'index.html').write_text(html,encoding='utf-8');(out/'data/snapshot.json').write_text(json.dumps(snapshot,ensure_ascii=False,indent=2),encoding='utf-8')
 def main():
     p=argparse.ArgumentParser();p.add_argument('--output',type=Path,default=ROOT/'site');p.add_argument('--previous',type=Path);p.add_argument('--fixture',type=Path);a=p.parse_args()
